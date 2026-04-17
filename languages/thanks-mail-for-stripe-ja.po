@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Thanks Mail for Stripe 1.0.4\n"
+"Project-Id-Version: Thanks Mail for Stripe 1.1.0\n"
 "Report-Msgid-Bugs-To: https://raplsworks.com/\n"
 "POT-Creation-Date: 2024-12-24 00:00:00+0000\n"
 "PO-Revision-Date: 2024-12-24 00:00:00+0000\n"
@@ -313,3 +313,63 @@ msgstr "すべての設定をデフォルトに戻しますか ?"
 #: templates/admin-settings.php
 msgid "Settings have been reset."
 msgstr "設定をリセットしました。"
+
+#: templates/admin-settings.php
+msgid "Email Templates"
+msgstr "メールテンプレート"
+
+#: templates/admin-settings.php
+msgid "You can configure up to %d email templates. Each template can be linked to a specific Stripe Payment Link ID."
+msgstr "最大 %d 個のメールテンプレートを設定できます。各テンプレートは特定の Stripe Payment Link ID に紐付けることができます。"
+
+#: templates/admin-settings.php
+msgid "Template name"
+msgstr "テンプレート名"
+
+#: templates/admin-settings.php
+msgid "— Locale —"
+msgstr "— 言語 —"
+
+#: templates/admin-settings.php
+msgid "Delete"
+msgstr "削除"
+
+#: templates/admin-settings.php
+msgid "Payment Link ID"
+msgstr "Payment Link ID"
+
+#: templates/admin-settings.php
+msgid "Stripe Payment Link ID (e.g., plink_1234567890)"
+msgstr "Stripe Payment Link ID (例: plink_1234567890)"
+
+#: templates/admin-settings.php
+msgid "Add Template"
+msgstr "テンプレートを追加"
+
+#: thanks-mail-for-stripe.php
+msgid "Are you sure you want to delete this template?"
+msgstr "このテンプレートを削除しますか？"
+
+#: thanks-mail-for-stripe.php
+msgid "Maximum number of templates reached."
+msgstr "テンプレートの最大数に達しました。"
+
+#: thanks-mail-for-stripe.php
+msgid "At least one template is required."
+msgstr "テンプレートは最低1つ必要です。"
+
+#: templates/admin-settings.php
+msgid "Reset to default"
+msgstr "初期値に戻す"
+
+#: thanks-mail-for-stripe.php
+msgid "Are you sure you want to reset this template to defaults?"
+msgstr "このテンプレートを初期値に戻しますか？"
+
+#: templates/admin-settings.php
+msgid "Enjoying this plugin? A %s would be greatly appreciated!"
+msgstr "このプラグインを気に入っていただけましたか？%s いただけると励みになります！"
+
+#: templates/admin-settings.php
+msgid "review on WordPress.org"
+msgstr "WordPress.org でのレビュー"

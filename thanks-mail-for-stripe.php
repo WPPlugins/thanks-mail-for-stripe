@@ -15,7 +15,7 @@
  * Plugin Name:       Thanks Mail for Stripe
  * Plugin URI:        https://raplsworks.com/thanks-mail-for-stripe/
  * Description:       Automatically send thank-you emails when Stripe Payment Links purchases are completed. Supports Japanese and English with customizable templates.
- * Version:           1.0.4
+ * Version:           1.1.0
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            Rapls Works
@@ -35,7 +35,7 @@ defined('ABSPATH') || exit;
  * @var string
  */
 if ( ! defined( 'TMFS_VERSION' ) ) {
-    define( 'TMFS_VERSION', '1.0.4' );
+    define( 'TMFS_VERSION', '1.1.0' );
 }
 
 /**
@@ -107,6 +107,14 @@ final class TMFS_Thanks_Mail
      * @var string
      */
     const REST_NAMESPACE = 'thanks-mail/v1';
+
+    /**
+     * Maximum number of email templates.
+     *
+     * @since 1.1.0
+     * @var int
+     */
+    const MAX_TEMPLATES = 10;
 
     /**
      * Get singleton instance.
@@ -200,11 +208,29 @@ final class TMFS_Thanks_Mail
      */
     public function get_default_settings(): array
     {
+        return [
+            // General
+            'enabled' => true,
+            'webhook_secret' => '',
+            'brand_name' => get_bloginfo('name'),
+            'from_email' => get_option('admin_email'),
+            'from_name' => get_bloginfo('name'),
+            'support_email' => get_option('admin_email'),
+
+            // Templates
+            'templates' => $this->get_default_templates(),
+        ];
+    }
+
+    /**
+     * Get default templates
+     */
+    public function get_default_templates(): array
+    {
         $is_ja = strpos(get_locale(), 'ja') === 0;
 
-        if ($is_ja) {
-            $subject_ja = '【{brand}】ご購入ありがとうございます';
-            $body_ja = 'このたびはご購入いただき、誠にありがとうございます。
+        $subject_ja = '【{brand}】ご購入ありがとうございます';
+        $body_ja = 'このたびはご購入いただき、誠にありがとうございます。
 
 Stripeの領収書（Receipt）も別メールで届きますのでご確認ください。
 
@@ -215,11 +241,8 @@ Stripeの領収書（Receipt）も別メールで届きますのでご確認く�
 ――
 ※本メールに心当たりがない場合は、このメールに返信してご連絡ください。';
 
-            $subject_en = $subject_ja;
-            $body_en = $body_ja;
-        } else {
-            $subject_en = '[{brand}] Thank you for your purchase';
-            $body_en = 'Thank you for your purchase!
+        $subject_en = '[{brand}] Thank you for your purchase';
+        $body_en = 'Thank you for your purchase!
 
 You will also receive a Stripe receipt (separate email). Please check it as well.
 
@@ -230,31 +253,71 @@ Your license key will be issued manually. We\'ll email you once it\'s ready (wit
 —
 If you didn\'t make this purchase, please reply to this email.';
 
-            $subject_ja = $subject_en;
-            $body_ja = $body_en;
+        if ($is_ja) {
+            return [
+                [
+                    'label'        => 'No.1',
+                    'locale'       => 'ja',
+                    'payment_link' => '',
+                    'subject'      => $subject_ja,
+                    'body'         => $body_ja,
+                ],
+                [
+                    'label'        => 'No.2',
+                    'locale'       => 'en',
+                    'payment_link' => '',
+                    'subject'      => $subject_en,
+                    'body'         => $body_en,
+                ],
+            ];
         }
 
         return [
-            // General
-            'enabled' => true,
-            'webhook_secret' => '',
-            'brand_name' => get_bloginfo('name'),
-            'from_email' => get_option('admin_email'),
-            'from_name' => get_bloginfo('name'),
-            'support_email' => get_option('admin_email'),
-
-            // Payment Links
-            'payment_link_ja' => '',
-            'payment_link_en' => '',
-
-            // Email Templates - Japanese
-            'subject_ja' => $subject_ja,
-            'body_ja' => $body_ja,
-
-            // Email Templates - English
-            'subject_en' => $subject_en,
-            'body_en' => $body_en,
+            [
+                'label'        => 'No.1',
+                'locale'       => 'en',
+                'payment_link' => '',
+                'subject'      => $subject_en,
+                'body'         => $body_en,
+            ],
+            [
+                'label'        => 'No.2',
+                'locale'       => 'ja',
+                'payment_link' => '',
+                'subject'      => $subject_ja,
+                'body'         => $body_ja,
+            ],
         ];
+    }
+
+    /**
+     * Get an empty template structure (for JS cloning)
+     */
+    public function get_empty_template(): array
+    {
+        return [
+            'label'        => '',
+            'locale'       => '',
+            'payment_link' => '',
+            'subject'      => '',
+            'body'         => '',
+        ];
+    }
+
+    /**
+     * Get template by index with fallback
+     */
+    private function get_template(array $settings, $index): array
+    {
+        $index = intval($index);
+        if (isset($settings['templates'][$index])) {
+            return $settings['templates'][$index];
+        }
+        if (!empty($settings['templates'])) {
+            return $settings['templates'][0];
+        }
+        $defaults = $this->get_default_templates();
+        return $defaults[0];
     }
 
     /**
@@ -263,7 +326,53 @@ If you didn\'t make this purchase, please reply to this email.';
     public function get_settings(): array
     {
         $settings = get_option(self::OPTION_NAME, []);
-        return wp_parse_args($settings, $this->get_default_settings());
+        $defaults = $this->get_default_settings();
+
+        // Migration from legacy flat keys (v1.0.x → v1.1.0)
+        if (isset($settings['payment_link_ja']) && !isset($settings['templates'])) {
+            $settings['templates'] = [];
+            $is_ja = strpos(get_locale(), 'ja') === 0;
+
+            $ja_template = [
+                'label'        => 'No.1',
+                'locale'       => 'ja',
+                'payment_link' => $settings['payment_link_ja'] ?? '',
+                'subject'      => $settings['subject_ja'] ?? '',
+                'body'         => $settings['body_ja'] ?? '',
+            ];
+            $en_template = [
+                'label'        => 'No.2',
+                'locale'       => 'en',
+                'payment_link' => $settings['payment_link_en'] ?? '',
+                'subject'      => $settings['subject_en'] ?? '',
+                'body'         => $settings['body_en'] ?? '',
+            ];
+
+            $settings['templates'] = $is_ja
+                ? [$ja_template, $en_template]
+                : [$en_template, $ja_template];
+
+            // Remove legacy keys
+            unset(
+                $settings['payment_link_ja'], $settings['payment_link_en'],
+                $settings['subject_ja'], $settings['body_ja'],
+                $settings['subject_en'], $settings['body_en']
+            );
+
+            update_option(self::OPTION_NAME, $settings);
+        }
+
+        // Apply defaults for flat settings only
+        $flat_defaults = $defaults;
+        unset($flat_defaults['templates']);
+        $settings = wp_parse_args($settings, $flat_defaults);
+
+        // Ensure templates exist
+        if (empty($settings['templates'])) {
+            $settings['templates'] = $defaults['templates'];
+        }
+
+        return $settings;
     }
 
     /**
@@ -322,15 +431,50 @@ If you didn\'t make this purchase, please reply to this email.';
         $sanitized['from_name'] = sanitize_text_field($input['from_name'] ?? '');
         $sanitized['support_email'] = sanitize_email($input['support_email'] ?? '');
 
-        // Payment Links
-        $sanitized['payment_link_ja'] = sanitize_text_field($input['payment_link_ja'] ?? '');
-        $sanitized['payment_link_en'] = sanitize_text_field($input['payment_link_en'] ?? '');
+        // Templates
+        $sanitized['templates'] = [];
+        $valid_locales = ['ja', 'en', ''];
 
-        // Email Templates
-        $sanitized['subject_ja'] = sanitize_text_field($input['subject_ja'] ?? '');
-        $sanitized['body_ja'] = sanitize_textarea_field($input['body_ja'] ?? '');
-        $sanitized['subject_en'] = sanitize_text_field($input['subject_en'] ?? '');
-        $sanitized['body_en'] = sanitize_textarea_field($input['body_en'] ?? '');
+        if (!empty($input['templates']) && is_array($input['templates'])) {
+            foreach ($input['templates'] as $tmpl) {
+                if (!is_array($tmpl)) {
+                    continue;
+                }
+
+                $label   = sanitize_text_field($tmpl['label'] ?? '');
+                $link    = sanitize_text_field($tmpl['payment_link'] ?? '');
+                $subject = sanitize_text_field($tmpl['subject'] ?? '');
+                $body    = sanitize_textarea_field($tmpl['body'] ?? '');
+
+                // Skip completely empty templates
+                if ('' === $label && '' === $link && '' === $subject) {
+                    continue;
+                }
+
+                $locale = sanitize_text_field($tmpl['locale'] ?? '');
+                if (!in_array($locale, $valid_locales, true)) {
+                    $locale = '';
+                }
+
+                $sanitized['templates'][] = [
+                    'label'        => $label,
+                    'locale'       => $locale,
+                    'payment_link' => $link,
+                    'subject'      => $subject,
+                    'body'         => $body,
+                ];
+            }
+        }
+
+        // Ensure at least one template
+        if (empty($sanitized['templates'])) {
+            $defaults = $this->get_default_templates();
+            $sanitized['templates'] = [$defaults[0]];
+        }
+
+        // Enforce max templates
+        $sanitized['templates'] = array_slice($sanitized['templates'], 0, self::MAX_TEMPLATES);
+        $sanitized['templates'] = array_values($sanitized['templates']);
 
         return $sanitized;
     }
@@ -360,20 +504,28 @@ If you didn\'t make this purchase, please reply to this email.';
         );
 
         wp_localize_script('tmfs-admin', 'tmfsAdmin', [
-            'nonce'    => wp_create_nonce('wp_rest'),
-            'testUrl'  => rest_url(self::REST_NAMESPACE . '/test'),
-            'resetUrl' => rest_url(self::REST_NAMESPACE . '/reset'),
-            'i18n'     => [
-                'copied'       => __('Copied!', 'thanks-mail-for-stripe'),
-                'show'         => __('Show', 'thanks-mail-for-stripe'),
-                'hide'         => __('Hide', 'thanks-mail-for-stripe'),
-                'confirmReset' => __('Are you sure you want to reset all settings to defaults?', 'thanks-mail-for-stripe'),
-                'resetDone'    => __('Settings have been reset.', 'thanks-mail-for-stripe'),
-                'enterEmail'   => __('Please enter an email address', 'thanks-mail-for-stripe'),
-                'sending'      => __('Sending...', 'thanks-mail-for-stripe'),
-                'testSent'     => __('Test email sent!', 'thanks-mail-for-stripe'),
-                'sendFailed'   => __('Failed to send email', 'thanks-mail-for-stripe'),
-                'error'        => __('Error occurred', 'thanks-mail-for-stripe'),
+            'nonce'            => wp_create_nonce('wp_rest'),
+            'testUrl'          => rest_url(self::REST_NAMESPACE . '/test'),
+            'resetUrl'         => rest_url(self::REST_NAMESPACE . '/reset'),
+            'maxTemplates'     => self::MAX_TEMPLATES,
+            'defaultTemplates' => $this->get_default_templates(),
+            'emptyTemplate'    => $this->get_empty_template(),
+            'i18n'             => [
+                'copied'               => __('Copied!', 'thanks-mail-for-stripe'),
+                'show'                 => __('Show', 'thanks-mail-for-stripe'),
+                'hide'                 => __('Hide', 'thanks-mail-for-stripe'),
+                'confirmReset'         => __('Are you sure you want to reset all settings to defaults?', 'thanks-mail-for-stripe'),
+                'resetDone'            => __('Settings have been reset.', 'thanks-mail-for-stripe'),
+                'enterEmail'           => __('Please enter an email address', 'thanks-mail-for-stripe'),
+                'sending'              => __('Sending...', 'thanks-mail-for-stripe'),
+                'testSent'             => __('Test email sent!', 'thanks-mail-for-stripe'),
+                'sendFailed'           => __('Failed to send email', 'thanks-mail-for-stripe'),
+                'error'                => __('Error occurred', 'thanks-mail-for-stripe'),
+                'confirmDelete'        => __('Are you sure you want to delete this template?', 'thanks-mail-for-stripe'),
+                'maxReached'           => __('Maximum number of templates reached.', 'thanks-mail-for-stripe'),
+                'templateLabel'        => __('Template', 'thanks-mail-for-stripe'),
+                'cannotDeleteAll'      => __('At least one template is required.', 'thanks-mail-for-stripe'),
+                'confirmResetTemplate' => __('Are you sure you want to reset this template to defaults?', 'thanks-mail-for-stripe'),
             ],
         ]);
     }
@@ -388,6 +540,7 @@ If you didn\'t make this purchase, please reply to this email.';
         }
 
         $settings = $this->get_settings();
+        $tmfs_templates = $settings['templates'];
         $webhook_url = rest_url(self::REST_NAMESPACE . '/webhook');
 
         include TMFS_PLUGIN_DIR . 'templates/admin-settings.php';
@@ -419,7 +572,7 @@ If you didn\'t make this purchase, please reply to this email.';
                     },
                 ],
                 'lang' => [
-                    'default'           => 'ja',
+                    'default'           => '0',
                     'sanitize_callback' => 'sanitize_text_field',
                 ],
             ],
@@ -629,39 +782,50 @@ If you didn\'t make this purchase, please reply to this email.';
     /**
      * Detect language from session
      *
+     * Returns a template index (as string) instead of language code.
+     *
      * @param array $session Stripe session data.
      * @param array $settings Plugin settings.
-     * @return string Language code (ja/en).
+     * @return string Template index.
      */
     private function detect_language(array $session, array $settings): string
     {
-        // 1. Check Payment Link ID (priority)
+        $templates = $settings['templates'] ?? [];
         $payment_link = $session['payment_link'] ?? '';
 
-        if (! empty($payment_link)) {
-            if (! empty($settings['payment_link_ja']) && $payment_link === $settings['payment_link_ja']) {
-                $lang = 'ja';
-            } elseif (! empty($settings['payment_link_en']) && $payment_link === $settings['payment_link_en']) {
-                $lang = 'en';
+        // 1. Check Payment Link ID match (priority)
+        if (!empty($payment_link)) {
+            foreach ($templates as $i => $tmpl) {
+                if (!empty($tmpl['payment_link']) && $tmpl['payment_link'] === $payment_link) {
+                    $lang = (string) $i;
+                    break;
+                }
             }
         }
 
-        // 2. Check locale (fallback)
-        if (! isset($lang)) {
-            $locale = strtolower($session['locale'] ?? '');
-            if (strpos($locale, 'ja') === 0) {
-                $lang = 'ja';
-            } else {
-                // Default to English
-                $lang = 'en';
+        // 2. Check locale fallback
+        if (!isset($lang)) {
+            $session_locale = strtolower($session['locale'] ?? '');
+            $locale_prefix = (strpos($session_locale, 'ja') === 0) ? 'ja' : 'en';
+
+            foreach ($templates as $i => $tmpl) {
+                if (!empty($tmpl['locale']) && $tmpl['locale'] === $locale_prefix) {
+                    $lang = (string) $i;
+                    break;
+                }
             }
+        }
+
+        // 3. Final fallback: first template
+        if (!isset($lang)) {
+            $lang = '0';
         }
 
         /**
          * Filter the detected language.
          *
          * @since 1.0.0
-         * @param string $lang    Detected language code (ja/en).
+         * @param string $lang    Template index (string).
          * @param array  $session Stripe session data.
          */
         return apply_filters('tmfs_detect_language', $lang, $session);
@@ -707,7 +871,7 @@ If you didn\'t make this purchase, please reply to this email.';
      * Send thanks email
      *
      * @param string $to         Recipient email address.
-     * @param string $lang       Language code (ja/en).
+     * @param string $lang       Template index (string).
      * @param string $session_id Stripe session ID.
      * @param array  $settings   Plugin settings.
      * @return bool Whether the email was sent successfully.
@@ -718,19 +882,14 @@ If you didn\'t make this purchase, please reply to this email.';
             return false;
         }
 
+        $template   = $this->get_template($settings, $lang);
         $brand      = $settings['brand_name'] ?: get_bloginfo('name');
         $from_email = $settings['from_email'] ?: get_option('admin_email');
         $from_name  = $settings['from_name'] ?: get_bloginfo('name');
         $reply_to   = $settings['support_email'] ?: '';
 
-        // Get template based on language
-        if ('ja' === $lang) {
-            $subject = $settings['subject_ja'] ?: $this->get_default_settings()['subject_ja'];
-            $body    = $settings['body_ja'] ?: $this->get_default_settings()['body_ja'];
-        } else {
-            $subject = $settings['subject_en'] ?: $this->get_default_settings()['subject_en'];
-            $body    = $settings['body_en'] ?: $this->get_default_settings()['body_en'];
-        }
+        $subject = $template['subject'] ?: '';
+        $body    = $template['body'] ?: '';
 
         // Replace placeholders
         $replacements = array(
@@ -748,7 +907,7 @@ If you didn\'t make this purchase, please reply to this email.';
          * @since 1.0.0
          * @param string $subject    Email subject.
          * @param string $to         Recipient email address.
-         * @param string $lang       Language code (ja/en).
+         * @param string $lang       Template index (string).
          * @param string $session_id Stripe session ID.
          */
         $subject = apply_filters('tmfs_email_subject', $subject, $to, $lang, $session_id);
@@ -759,7 +918,7 @@ If you didn\'t make this purchase, please reply to this email.';
          * @since 1.0.0
          * @param string $body       Email body.
          * @param string $to         Recipient email address.
-         * @param string $lang       Language code (ja/en).
+         * @param string $lang       Template index (string).
          * @param string $session_id Stripe session ID.
          */
         $body = apply_filters('tmfs_email_body', $body, $to, $lang, $session_id);
@@ -777,7 +936,7 @@ If you didn\'t make this purchase, please reply to this email.';
          * @since 1.0.0
          * @param array  $headers    Email headers.
          * @param string $to         Recipient email address.
-         * @param string $lang       Language code (ja/en).
+         * @param string $lang       Template index (string).
          * @param string $session_id Stripe session ID.
          */
         $headers = apply_filters('tmfs_email_headers', $headers, $to, $lang, $session_id);

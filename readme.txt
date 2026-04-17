@@ -5,7 +5,7 @@ Donate link: https://buymeacoffee.com/rapls
 Tags: stripe, payment, email, webhook, notifications
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.0.4
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,6 +16,8 @@ Automatically send thank-you emails when Stripe Payment Links purchases are comp
 
 Thanks Mail for Stripe is a lightweight plugin that automatically sends customized thank-you emails to customers after they complete a purchase through Stripe Payment Links. Perfect for digital product sales, software licensing, and service businesses.
 
+👉 **Setup guide & developer's notes:** [Why I built this and how to set up Stripe webhooks](https://raplsworks.com/thanks-mail-for-stripe/)
+
 = No external services required - works directly with Stripe Webhooks =
 
 This plugin receives Stripe webhook events directly and sends emails using WordPress's built-in mail function. No Zapier, Make, or other third-party automation services needed.
@@ -23,7 +25,7 @@ This plugin receives Stripe webhook events directly and sends emails using WordP
 = Key Features =
 
 * **Automatic Email Sending** - Sends thank-you emails automatically via Stripe Webhook
-* **Multi-language Support** - Separate templates for Japanese (JA) and English (EN)
+* **Multi-language Support** - Up to 10 customizable email templates with locale settings
 * **Smart Language Detection** - Automatically detects customer language from Payment Link ID or locale
 * **Customizable Templates** - Fully customizable email subject and body with placeholders
 * **Custom Sender Settings** - Set custom From email address and sender name
@@ -85,6 +87,14 @@ This plugin receives Stripe webhook events directly and sends emails using WordP
 
 == Frequently Asked Questions ==
 
+= Where can I find detailed documentation? =
+
+A full walkthrough with Stripe webhook setup, template design tips, multi-language examples, and common pitfalls when shipping license keys automatically:
+
+* [Thanks Mail for Stripe — Developer's Guide & Setup Walkthrough](https://raplsworks.com/thanks-mail-for-stripe/)
+* [Source code on GitHub](https://github.com/rapls/thanks-mail-for-stripe)
+* [Developer's blog — Rapls Works](https://raplsworks.com/)
+
 = Why am I getting 403 errors on the webhook? =
 
 This is usually caused by security plugins or server WAF settings blocking the webhook requests. Common solutions:
@@ -93,6 +103,8 @@ This is usually caused by security plugins or server WAF settings blocking the w
 * **Xserver WAF**: Disable "REST API Access Restriction" in server panel (this blocks overseas IPs including Stripe)
 * **Cloudflare**: Create a firewall rule to allow Stripe IPs
 * **Other security plugins**: Whitelist the webhook endpoint URL
+
+For a detailed case study on troubleshooting Xserver WAF and webhook 501 errors, see the [setup guide](https://raplsworks.com/thanks-mail-for-stripe/).
 
 = Why is the email not being sent even though webhook returns 200? =
 
@@ -287,6 +299,14 @@ Additionally, plugin settings (webhook secret, email templates, Payment Link IDs
 
 == Changelog ==
 
+= 1.1.0 =
+* New: Dynamic email templates - configure 1 to 10 templates with add/remove buttons
+* New: Each template has its own label, locale setting, Payment Link ID, subject, and body
+* New: Per-template reset button to restore default values
+* New: Templates are matched to Stripe webhooks via Payment Link ID or locale fallback
+* Improved: Settings data migrated automatically from flat keys to array format
+* Breaking: `tmfs_detect_language` filter now returns template index (string) instead of language code
+
 = 1.0.4 =
 * Fixed: Renamed all internal prefixes from stm_ to tmfs_ (option name, table name, settings group, transient keys, JS global variable) to meet WordPress.org 4-character minimum prefix requirement
 * Fixed: Plugin URI restored after page publication
@@ -330,6 +350,9 @@ Additionally, plugin settings (webhook secret, email templates, Payment Link IDs
 * Japanese translation included
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Dynamic templates: configure 1-10 email templates with per-template Payment Link ID and locale settings. Existing settings are automatically migrated.
 
 = 1.0.4 =
 Full tmfs_ prefix compliance: all internal option names, table names, and JS globals now use 4+ character prefix.

@@ -83,61 +83,6 @@ defined('ABSPATH') || exit;
                         </p>
                     </td>
                 </tr>
-                <?php if ( strpos( get_locale(), 'ja' ) === 0 ) : ?>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_payment_link_ja"><?php esc_html_e('Payment Link ID #1', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_payment_link_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[payment_link_ja]"
-                               value="<?php echo esc_attr($settings['payment_link_ja']); ?>"
-                               class="regular-text" placeholder="plink_...">
-                        <p class="description">
-                            <?php esc_html_e('Payment Link ID for Japanese customers (e.g., plink_1234567890)', 'thanks-mail-for-stripe'); ?>
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_payment_link_en"><?php esc_html_e('Payment Link ID #2', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_payment_link_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[payment_link_en]"
-                               value="<?php echo esc_attr($settings['payment_link_en']); ?>"
-                               class="regular-text" placeholder="plink_...">
-                        <p class="description">
-                            <?php esc_html_e('Payment Link ID for English customers (optional)', 'thanks-mail-for-stripe'); ?>
-                        </p>
-                    </td>
-                </tr>
-                <?php else : ?>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_payment_link_en"><?php esc_html_e('Payment Link ID #1', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_payment_link_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[payment_link_en]"
-                               value="<?php echo esc_attr($settings['payment_link_en']); ?>"
-                               class="regular-text" placeholder="plink_...">
-                        <p class="description">
-                            <?php esc_html_e('Payment Link ID for English customers (e.g., plink_1234567890)', 'thanks-mail-for-stripe'); ?>
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_payment_link_ja"><?php esc_html_e('Payment Link ID #2', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_payment_link_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[payment_link_ja]"
-                               value="<?php echo esc_attr($settings['payment_link_ja']); ?>"
-                               class="regular-text" placeholder="plink_...">
-                        <p class="description">
-                            <?php esc_html_e('Payment Link ID for Japanese customers (optional)', 'thanks-mail-for-stripe'); ?>
-                        </p>
-                    </td>
-                </tr>
-                <?php endif; ?>
             </table>
         </div>
 
@@ -204,111 +149,144 @@ defined('ABSPATH') || exit;
             </table>
         </div>
 
-        <?php if ( strpos( get_locale(), 'ja' ) === 0 ) : ?>
-        <!-- Email Template #1 - Japanese -->
+        <!-- Email Templates (Dynamic) -->
         <div class="stm-card">
-            <h2><?php esc_html_e('Email Template #1', 'thanks-mail-for-stripe'); ?></h2>
-            <table class="form-table">
-                <tr>
-                    <th scope="row">
-                        <label for="stm_subject_ja"><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_subject_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[subject_ja]"
-                               value="<?php echo esc_attr($settings['subject_ja']); ?>"
-                               class="large-text">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_body_ja"><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <textarea id="stm_body_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[body_ja]"
-                                  rows="12" class="large-text code"><?php echo esc_textarea($settings['body_ja']); ?></textarea>
-                    </td>
-                </tr>
-            </table>
+            <h2><?php esc_html_e('Email Templates', 'thanks-mail-for-stripe'); ?></h2>
+            <p class="description">
+                <?php
+                printf(
+                    /* translators: %d: maximum number of templates */
+                    esc_html__('You can configure up to %d email templates. Each template can be linked to a specific Stripe Payment Link ID.', 'thanks-mail-for-stripe'),
+                    esc_html(TMFS_Thanks_Mail::MAX_TEMPLATES)
+                );
+                ?>
+            </p>
         </div>
 
-        <!-- Email Template #2 - English -->
-        <div class="stm-card">
-            <h2><?php esc_html_e('Email Template #2', 'thanks-mail-for-stripe'); ?></h2>
-            <table class="form-table">
-                <tr>
-                    <th scope="row">
-                        <label for="stm_subject_en"><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_subject_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[subject_en]"
-                               value="<?php echo esc_attr($settings['subject_en']); ?>"
-                               class="large-text">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_body_en"><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <textarea id="stm_body_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[body_en]"
-                                  rows="12" class="large-text code"><?php echo esc_textarea($settings['body_en']); ?></textarea>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <?php else : ?>
-        <!-- Email Template #1 - English -->
-        <div class="stm-card">
-            <h2><?php esc_html_e('Email Template #1', 'thanks-mail-for-stripe'); ?></h2>
-            <table class="form-table">
-                <tr>
-                    <th scope="row">
-                        <label for="stm_subject_en"><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_subject_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[subject_en]"
-                               value="<?php echo esc_attr($settings['subject_en']); ?>"
-                               class="large-text">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_body_en"><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <textarea id="stm_body_en" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[body_en]"
-                                  rows="12" class="large-text code"><?php echo esc_textarea($settings['body_en']); ?></textarea>
-                    </td>
-                </tr>
-            </table>
+        <div id="tmfs-templates-container">
+            <?php foreach ($tmfs_templates as $tmfs_index => $tmfs_tmpl) : ?>
+            <div class="stm-card stm-template-card" data-index="<?php echo esc_attr($tmfs_index); ?>">
+                <div class="stm-template-header">
+                    <input type="text" class="tmfs-template-label"
+                           name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][<?php echo esc_attr($tmfs_index); ?>][label]"
+                           value="<?php echo esc_attr($tmfs_tmpl['label']); ?>"
+                           placeholder="<?php esc_attr_e('Template name', 'thanks-mail-for-stripe'); ?>">
+                    <select name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][<?php echo esc_attr($tmfs_index); ?>][locale]">
+                        <option value="" <?php selected($tmfs_tmpl['locale'], ''); ?>><?php esc_html_e('— Locale —', 'thanks-mail-for-stripe'); ?></option>
+                        <option value="ja" <?php selected($tmfs_tmpl['locale'], 'ja'); ?>>JA</option>
+                        <option value="en" <?php selected($tmfs_tmpl['locale'], 'en'); ?>>EN</option>
+                    </select>
+                    <button type="button" class="button button-small tmfs-delete-template" title="<?php esc_attr_e('Delete', 'thanks-mail-for-stripe'); ?>">&times;</button>
+                </div>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Payment Link ID', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text"
+                                   name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][<?php echo esc_attr($tmfs_index); ?>][payment_link]"
+                                   value="<?php echo esc_attr($tmfs_tmpl['payment_link']); ?>"
+                                   class="regular-text" placeholder="plink_...">
+                            <p class="description">
+                                <?php esc_html_e('Stripe Payment Link ID (e.g., plink_1234567890)', 'thanks-mail-for-stripe'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text"
+                                   name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][<?php echo esc_attr($tmfs_index); ?>][subject]"
+                                   value="<?php echo esc_attr($tmfs_tmpl['subject']); ?>"
+                                   class="large-text">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <textarea name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][<?php echo esc_attr($tmfs_index); ?>][body]"
+                                      rows="12" class="large-text code tmfs-field-body"><?php echo esc_textarea($tmfs_tmpl['body']); ?></textarea>
+                        </td>
+                    </tr>
+                </table>
+                <p class="tmfs-template-footer">
+                    <button type="button" class="button button-small tmfs-reset-template">
+                        <?php esc_html_e('Reset to default', 'thanks-mail-for-stripe'); ?>
+                    </button>
+                </p>
+            </div>
+            <?php endforeach; ?>
         </div>
 
-        <!-- Email Template #2 - Japanese -->
-        <div class="stm-card">
-            <h2><?php esc_html_e('Email Template #2', 'thanks-mail-for-stripe'); ?></h2>
-            <table class="form-table">
-                <tr>
-                    <th scope="row">
-                        <label for="stm_subject_ja"><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text" id="stm_subject_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[subject_ja]"
-                               value="<?php echo esc_attr($settings['subject_ja']); ?>"
-                               class="large-text">
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row">
-                        <label for="stm_body_ja"><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
-                    </th>
-                    <td>
-                        <textarea id="stm_body_ja" name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[body_ja]"
-                                  rows="12" class="large-text code"><?php echo esc_textarea($settings['body_ja']); ?></textarea>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <?php endif; ?>
+        <p>
+            <button type="button" id="tmfs-add-template" class="button button-secondary">
+                + <?php esc_html_e('Add Template', 'thanks-mail-for-stripe'); ?>
+            </button>
+        </p>
+
+        <!-- Hidden template for JS cloning -->
+        <script type="text/template" id="tmfs-template-tmpl">
+            <div class="stm-card stm-template-card" data-index="__INDEX__">
+                <div class="stm-template-header">
+                    <input type="text" class="tmfs-template-label"
+                           name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][__INDEX__][label]"
+                           value=""
+                           placeholder="<?php esc_attr_e('Template name', 'thanks-mail-for-stripe'); ?>">
+                    <select name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][__INDEX__][locale]">
+                        <option value=""><?php esc_html_e('— Locale —', 'thanks-mail-for-stripe'); ?></option>
+                        <option value="ja">JA</option>
+                        <option value="en">EN</option>
+                    </select>
+                    <button type="button" class="button button-small tmfs-delete-template" title="<?php esc_attr_e('Delete', 'thanks-mail-for-stripe'); ?>">&times;</button>
+                </div>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Payment Link ID', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text"
+                                   name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][__INDEX__][payment_link]"
+                                   value=""
+                                   class="regular-text" placeholder="plink_...">
+                            <p class="description">
+                                <?php esc_html_e('Stripe Payment Link ID (e.g., plink_1234567890)', 'thanks-mail-for-stripe'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Subject', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text"
+                                   name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][__INDEX__][subject]"
+                                   value=""
+                                   class="large-text">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label><?php esc_html_e('Body', 'thanks-mail-for-stripe'); ?></label>
+                        </th>
+                        <td>
+                            <textarea name="<?php echo esc_attr(TMFS_Thanks_Mail::OPTION_NAME); ?>[templates][__INDEX__][body]"
+                                      rows="12" class="large-text code tmfs-field-body"></textarea>
+                        </td>
+                    </tr>
+                </table>
+                <p class="tmfs-template-footer">
+                    <button type="button" class="button button-small tmfs-reset-template">
+                        <?php esc_html_e('Reset to default', 'thanks-mail-for-stripe'); ?>
+                    </button>
+                </p>
+            </div>
+        </script>
 
         <!-- Placeholders Help -->
         <div class="stm-card stm-help-card">
@@ -357,17 +335,13 @@ defined('ABSPATH') || exit;
                     <label for="stm_test_lang"><?php esc_html_e('Template', 'thanks-mail-for-stripe'); ?></label>
                 </th>
                 <td>
-                    <?php if ( strpos( get_locale(), 'ja' ) === 0 ) : ?>
                     <select id="stm_test_lang">
-                        <option value="ja"><?php esc_html_e('Template #1', 'thanks-mail-for-stripe'); ?></option>
-                        <option value="en"><?php esc_html_e('Template #2', 'thanks-mail-for-stripe'); ?></option>
+                        <?php foreach ($tmfs_templates as $tmfs_index => $tmfs_tmpl) : ?>
+                        <option value="<?php echo esc_attr($tmfs_index); ?>">
+                            <?php echo esc_html($tmfs_tmpl['label'] ?: __('Template', 'thanks-mail-for-stripe') . ' #' . ($tmfs_index + 1)); ?>
+                        </option>
+                        <?php endforeach; ?>
                     </select>
-                    <?php else : ?>
-                    <select id="stm_test_lang">
-                        <option value="en"><?php esc_html_e('Template #1', 'thanks-mail-for-stripe'); ?></option>
-                        <option value="ja"><?php esc_html_e('Template #2', 'thanks-mail-for-stripe'); ?></option>
-                    </select>
-                    <?php endif; ?>
                 </td>
             </tr>
             <tr>
@@ -410,7 +384,7 @@ defined('ABSPATH') || exit;
                     <tr>
                         <th><?php esc_html_e('Date', 'thanks-mail-for-stripe'); ?></th>
                         <th><?php esc_html_e('Email', 'thanks-mail-for-stripe'); ?></th>
-                        <th><?php esc_html_e('Language', 'thanks-mail-for-stripe'); ?></th>
+                        <th><?php esc_html_e('Template', 'thanks-mail-for-stripe'); ?></th>
                         <th><?php esc_html_e('Session ID', 'thanks-mail-for-stripe'); ?></th>
                     </tr>
                 </thead>
@@ -432,8 +406,19 @@ defined('ABSPATH') || exit;
     <div class="stm-card stm-support-card">
         <h2><?php esc_html_e( 'Support This Plugin', 'thanks-mail-for-stripe' ); ?></h2>
         <p><?php esc_html_e( 'If you find this plugin useful, please consider supporting its development.', 'thanks-mail-for-stripe' ); ?></p>
-        <a href="https://www.buymeacoffee.com/rapls" target="_blank" rel="noopener noreferrer" class="button button-primary">
-            &#9749; Buy Me A Coffee
-        </a>
+        <p>
+            <a href="https://www.buymeacoffee.com/rapls" target="_blank" rel="noopener noreferrer" class="button button-primary">
+                &#9749; Buy Me A Coffee
+            </a>
+        </p>
+        <p class="tmfs-review-link">
+            <?php
+            printf(
+                /* translators: %s: WordPress.org review page link */
+                esc_html__( 'Enjoying this plugin? A %s would be greatly appreciated!', 'thanks-mail-for-stripe' ),
+                '<a href="https://wordpress.org/support/plugin/thanks-mail-for-stripe/reviews/#new-post" target="_blank" rel="noopener noreferrer">&#9733;&#9733;&#9733;&#9733;&#9733; ' . esc_html__( 'review on WordPress.org', 'thanks-mail-for-stripe' ) . '</a>'
+            );
+            ?>
+        </p>
     </div>
 </div>

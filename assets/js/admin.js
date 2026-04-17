@@ -90,4 +90,91 @@ jQuery(document).ready(function($) {
             }
         });
     });
+
+    // --- Template management ---
+
+    function getNextIndex() {
+        var max = -1;
+        $('.stm-template-card').each(function() {
+            var idx = parseInt($(this).data('index'), 10);
+            if (idx > max) {
+                max = idx;
+            }
+        });
+        return max + 1;
+    }
+
+    function getTemplateCount() {
+        return $('.stm-template-card').length;
+    }
+
+    function rebuildTestDropdown() {
+        var $select = $('#stm_test_lang');
+        var currentVal = $select.val();
+        $select.empty();
+
+        $('.stm-template-card').each(function() {
+            var idx = $(this).data('index');
+            var label = $(this).find('.tmfs-template-label').val();
+            if (!label) {
+                label = tmfsAdmin.i18n.templateLabel + ' #' + ($(this).index() + 1);
+            }
+            $select.append('<option value="' + idx + '">' + $('<span>').text(label).html() + '</option>');
+        });
+
+        if ($select.find('option[value="' + currentVal + '"]').length) {
+            $select.val(currentVal);
+        }
+    }
+
+    // Add template
+    $('#tmfs-add-template').on('click', function() {
+        if (getTemplateCount() >= tmfsAdmin.maxTemplates) {
+            alert(tmfsAdmin.i18n.maxReached);
+            return;
+        }
+
+        var nextIndex = getNextIndex();
+        var tmpl = $('#tmfs-template-tmpl').html().replace(/__INDEX__/g, nextIndex);
+        $('#tmfs-templates-container').append(tmpl);
+        rebuildTestDropdown();
+    });
+
+    // Delete template
+    $('#tmfs-templates-container').on('click', '.tmfs-delete-template', function() {
+        if (getTemplateCount() <= 1) {
+            alert(tmfsAdmin.i18n.cannotDeleteAll);
+            return;
+        }
+        if (!confirm(tmfsAdmin.i18n.confirmDelete)) {
+            return;
+        }
+        $(this).closest('.stm-template-card').remove();
+        rebuildTestDropdown();
+    });
+
+    // Reset individual template to defaults
+    $('#tmfs-templates-container').on('click', '.tmfs-reset-template', function() {
+        if (!confirm(tmfsAdmin.i18n.confirmResetTemplate)) {
+            return;
+        }
+
+        var $card = $(this).closest('.stm-template-card');
+        var position = $('#tmfs-templates-container .stm-template-card').index($card);
+        var defaults = tmfsAdmin.defaultTemplates;
+        var tmpl = (position < defaults.length) ? defaults[position] : tmfsAdmin.emptyTemplate;
+
+        $card.find('.tmfs-template-label').val(tmpl.label);
+        $card.find('select').val(tmpl.locale);
+        $card.find('input[name*="[payment_link]"]').val(tmpl.payment_link);
+        $card.find('input[name*="[subject]"]').val(tmpl.subject);
+        $card.find('.tmfs-field-body').val(tmpl.body);
+
+        rebuildTestDropdown();
+    });
+
+    // Sync label changes to test dropdown
+    $('#tmfs-templates-container').on('input', '.tmfs-template-label', function() {
+        rebuildTestDropdown();
+    });
 });
